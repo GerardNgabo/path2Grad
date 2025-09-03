@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout" 
+      layout:decorate="~{layout}">
+<head>
+    <title>Software Engineering Curriculum - AUCA Path2Grad</title>
+</head>
+<body>
+    <div layout:fragment="content">
+        <div class="hero-section">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-8 mx-auto text-center">
+                        <h1 class="display-4 text-white fw-bold">Software Engineering Curriculum</h1>
+                        <p class="lead text-white-50 mb-4">
+                            Compare your academic progress with the official AUCA Software Engineering curriculum
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container py-5">
+            <!-- Curriculum Overview -->
+            <div class="row mb-5">
+                <div class="col-lg-8 mx-auto">
+                    <div class="card shadow">
+                        <div class="card-body p-4">
+                            <h2 class="h3 mb-4">📚 Curriculum Overview</h2>
+                            <div class="row text-center">
+                                <div class="col-md-4">
+                                    <div class="metric-card">
+                                        <div class="metric-value" th:text="${totalSemesters}">8</div>
+                                        <div class="metric-label">Total Semesters</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="metric-card">
+                                        <div class="metric-value" th:text="${totalCredits}">137</div>
+                                        <div class="metric-label">Total Credits</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="metric-card">
+                                        <div class="metric-value">4</div>
+                                        <div class="metric-label">Years</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Student ID Input -->
+            <div class="row mb-5">
+                <div class="col-lg-6 mx-auto">
+                    <div class="card shadow">
+                        <div class="card-body p-4">
+                            <h3 class="h4 mb-3">🔍 Check Your Progress</h3>
+                            <p class="text-muted mb-3">Enter your student ID to see how your completed courses compare with the curriculum requirements.</p>
+                            
+                            <div class="input-group">
+                                <input type="text" id="studentId" class="form-control" placeholder="Enter Student ID (e.g., 12345)">
+                                <button class="btn btn-primary" onclick="checkProgress()">
+                                    <i class="fas fa-search me-2"></i>Compare Progress
+                                </button>
+                            </div>
+                            
+                            <div class="mt-3">
+                                <small class="text-muted">
+                                    <i class="fas fa-info-circle me-1"></i>
+                                    Your student ID can be found on your official transcript
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Links -->
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <div class="card shadow">
+                        <div class="card-body p-4">
+                            <h3 class="h4 mb-3">🚀 Quick Actions</h3>
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <a href="/" class="btn btn-outline-primary w-100">
+                                        <i class="fas fa-home me-2"></i>Back to Home
+                                    </a>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <button class="btn btn-outline-success w-100" onclick="checkProgress('12345')">
+                                        <i class="fas fa-eye me-2"></i>View Sample
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script layout:fragment="scripts">
+        function checkProgress(studentId = null) {
+            const id = studentId || document.getElementById('studentId').value.trim();
+            
+            if (!id) {
+                alert('Please enter a student ID');
+                return;
+            }
+            
+            // Validate student ID (basic check)
+            if (!/^\d+$/.test(id)) {
+                alert('Student ID should contain only numbers');
+                return;
+            }
+            
+            // Redirect to comparison page
+            window.location.href = `/curriculum/comparison/${id}`;
+        }
+        
+        // Allow Enter key to trigger search
+        document.getElementById('studentId').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkProgress();
+            }
+        });
+    </script>
+</body>
+</html>

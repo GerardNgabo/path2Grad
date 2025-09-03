@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">Transcript Analysis - AUCA Path2Grad</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --auca-blue: #1e3a8a;
+            --auca-gold: #fbbf24;
+            --auca-green: #10b981;
+            --auca-red: #ef4444;
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            color: var(--auca-blue) !important;
+        }
+        
+        .btn-auca {
+            background-color: var(--auca-blue);
+            border-color: var(--auca-blue);
+            color: white;
+        }
+        
+        .btn-auca:hover {
+            background-color: #1e40af;
+            border-color: #1e40af;
+            color: white;
+        }
+        
+        .card-header-auca {
+            background-color: var(--auca-blue);
+            color: white;
+        }
+        
+        .text-auca {
+            color: var(--auca-blue);
+        }
+        
+        .gpa-excellent {
+            color: var(--auca-green);
+            font-weight: bold;
+        }
+        
+        .gpa-good {
+            color: #059669;
+            font-weight: bold;
+        }
+        
+        .gpa-warning {
+            color: #d97706;
+            font-weight: bold;
+        }
+        
+        .gpa-danger {
+            color: var(--auca-red);
+            font-weight: bold;
+        }
+        
+        .progress-bar-auca {
+            background-color: var(--auca-blue);
+        }
+        
+        .loading-spinner {
+            display: none;
+        }
+        
+        .course-passed {
+            background-color: #f0fdf4;
+            border-left: 4px solid var(--auca-green);
+        }
+        
+        .course-failed {
+            background-color: #fef2f2;
+            border-left: 4px solid var(--auca-red);
+        }
+        
+        .course-in-progress {
+            background-color: #fffbeb;
+            border-left: 4px solid var(--auca-gold);
+        }
+        
+        .metric-card {
+            transition: transform 0.2s;
+        }
+        
+        .metric-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .status-badge {
+            font-size: 0.9em;
+            padding: 0.5em 1em;
+        }
+        
+        .course-table {
+            font-size: 0.9em;
+        }
+        
+        .sticky-header {
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 100;
+            border-bottom: 2px solid #dee2e6;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-graduation-cap me-2"></i>
+                AUCA Path2Grad
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/student">Student Lookup</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/about">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/help">Help</a>
+                    </li>
+                </ul>
+                <div class="d-flex">
+                    <button id="refreshBtn" class="btn btn-outline-secondary">
+                        <i class="fas fa-sync-alt"></i> Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container mt-4">
+        <!-- Loading Spinner -->
+        <div id="loadingSpinner" class="text-center loading-spinner">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-2">Fetching and analyzing transcript...</p>
+        </div>
+
+        <!-- Error Container -->
+        <div id="errorContainer" style="display: none;">
+            <div class="alert alert-danger" role="alert">
+                <h4 class="alert-heading">Error Loading Transcript</h4>
+                <p id="errorMessage">Failed to load transcript data.</p>
+                <hr>
+                <p class="mb-0">
+                    <a href="/student" class="btn btn-outline-danger">Try Another Student ID</a>
+                    <button id="retryBtn" class="btn btn-danger">Retry</button>
+                </p>
+            </div>
+        </div>
+
+        <!-- Main Content Container -->
+        <div id="contentContainer" style="display: none;">
+            <!-- Student Header -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header card-header-auca">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h4 class="mb-0">
+                                    <i class="fas fa-user-graduate me-2"></i>
+                                    Student Transcript Analysis
+                                </h4>
+                                <span id="analysisTimestamp" class="badge bg-light text-dark"></span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <h5 id="studentName" class="text-auca">Student Name</h5>
+                                    <p class="mb-1"><strong>Student ID:</strong> <span id="studentId"></span></p>
+                                    <p class="mb-1"><strong>Major:</strong> <span id="studentMajor"></span></p>
+                                </div>
+                                <div class="col-md-6 text-md-end">
+                                    <div class="d-inline-block">
+                                        <span id="graduationStatus" class="badge status-badge"></span>
+                                        <div class="mt-2">
+                                            <small class="text-muted">Academic Standing:</small><br>
+                                            <span id="academicStanding" class="badge bg-secondary"></span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Key Metrics -->
+            <div class="row mb-4">
+                <div class="col-md-3 mb-3">
+                    <div class="card metric-card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-chart-line fa-2x text-primary mb-2"></i>
+                            <h3 id="cumulativeGpa" class="mb-1">0.00</h3>
+                            <p class="text-muted small mb-0">Cumulative GPA</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card metric-card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-book fa-2x text-success mb-2"></i>
+                            <h3 id="creditsEarned" class="mb-1">0</h3>
+                            <p class="text-muted small mb-0">Credits Earned</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card metric-card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-tasks fa-2x text-warning mb-2"></i>
+                            <h3 id="creditsRemaining" class="mb-1">0</h3>
+                            <p class="text-muted small mb-0">Credits Remaining</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <div class="card metric-card h-100">
+                        <div class="card-body text-center">
+                            <i class="fas fa-percentage fa-2x text-info mb-2"></i>
+                            <h3 id="completionPercentage" class="mb-1">0%</h3>
+                            <p class="text-muted small mb-0">Progress</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <h6 class="card-title">Graduation Progress</h6>
+                            <div class="progress mb-2" style="height: 20px;">
+                                <div id="progressBar" class="progress-bar progress-bar-auca" role="progressbar" style="width: 0%"></div>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <small class="text-muted">0 credits</small>
+                                <small id="estimatedGraduation" class="text-muted">Estimated: Unknown</small>
+                                <small class="text-muted">240 credits</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Warnings and Recommendations -->
+            <div class="row mb-4">
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-header bg-warning text-dark">
+                            <h6 class="mb-0"><i class="fas fa-exclamation-triangle me-2"></i>Warnings</h6>
+                        </div>
+                        <div class="card-body">
+                            <ul id="warningsList" class="list-unstyled mb-0">
+                                <li class="text-muted">No warnings</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-header bg-info text-white">
+                            <h6 class="mb-0"><i class="fas fa-lightbulb me-2"></i>Recommendations</h6>
+                        </div>
+                        <div class="card-body">
+                            <ul id="recommendationsList" class="list-unstyled mb-0">
+                                <li class="text-muted">No recommendations</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Course Breakdown -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header card-header-auca">
+                            <h6 class="mb-0"><i class="fas fa-list me-2"></i>Course Breakdown</h6>
+                        </div>
+                        <div class="card-body">
+                            <!-- Filter Tabs -->
+                            <ul class="nav nav-tabs mb-3" id="courseTab" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active" id="all-tab" data-bs-toggle="tab" data-bs-target="#all-courses" type="button">
+                                        All Courses <span id="allCoursesCount" class="badge bg-secondary ms-1">0</span>
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="passed-tab" data-bs-toggle="tab" data-bs-target="#passed-courses" type="button">
+                                        Passed <span id="passedCoursesCount" class="badge bg-success ms-1">0</span>
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="failed-tab" data-bs-toggle="tab" data-bs-target="#failed-courses" type="button">
+                                        Failed <span id="failedCoursesCount" class="badge bg-danger ms-1">0</span>
+                                    </button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link" id="progress-tab" data-bs-toggle="tab" data-bs-target="#progress-courses" type="button">
+                                        In Progress <span id="progressCoursesCount" class="badge bg-warning ms-1">0</span>
+                                    </button>
+                                </li>
+                            </ul>
+
+                            <!-- Course Tables -->
+                            <div class="tab-content" id="courseTabContent">
+                                <div class="tab-pane fade show active" id="all-courses">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover course-table">
+                                            <thead class="sticky-header">
+                                                <tr>
+                                                    <th>Course Code</th>
+                                                    <th>Course Name</th>
+                                                    <th>Credits</th>
+                                                    <th>Grade</th>
+                                                    <th>Semester</th>
+                                                    <th>Status</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="allCoursesTable">
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <div class="tab-pane fade" id="passed-courses">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover course-table">
+                                            <thead class="sticky-header">
+                                                <tr>
+                                                    <th>Course Code</th>
+                                                    <th>Course Name</th>
+                                                    <th>Credits</th>
+                                                    <th>Grade</th>
+                                                    <th>Semester</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="passedCoursesTable">
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <div class="tab-pane fade" id="failed-courses">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover course-table">
+                                            <thead class="sticky-header">
+                                                <tr>
+                                                    <th>Course Code</th>
+                                                    <th>Course Name</th>
+                                                    <th>Credits</th>
+                                                    <th>Grade</th>
+                                                    <th>Semester</th>
+                                                    <th>Action Needed</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="failedCoursesTable">
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                <div class="tab-pane fade" id="progress-courses">
+                                    <div class="table-responsive">
+                                        <table class="table table-hover course-table">
+                                            <thead class="sticky-header">
+                                                <tr>
+                                                    <th>Course Code</th>
+                                                    <th>Course Name</th>
+                                                    <th>Credits</th>
+                                                    <th>Current Status</th>
+                                                    <th>Semester</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="progressCoursesTable">
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-light mt-5 py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h6>AUCA Path2Grad</h6>
+                    <p class="text-muted small">
+                        Helping AUCA students track their academic progress and graduation readiness.
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="text-muted small">
+                        &copy; 2024 Adventist University of Central Africa
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Page Scripts -->
+    <script th:inline="javascript">
+        const studentId = /*[[${studentId}]]*/ '';
+        let transcriptData = null;
+
+        // Load transcript data when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            loadTranscriptData();
+        });
+
+        // Refresh button event
+        document.getElementById('refreshBtn').addEventListener('click', function() {
+            loadTranscriptData(true);
+        });
+
+        // Retry button event
+        document.getElementById('retryBtn').addEventListener('click', function() {
+            loadTranscriptData();
+        });
+
+        async function loadTranscriptData(forceRefresh = false) {
+            showLoading(true);
+            hideError();
+            hideContent();
+
+            try {
+                const endpoint = forceRefresh ? `/api/transcript/refresh/${studentId}` : `/api/transcript/analyze/${studentId}`;
+                const method = forceRefresh ? 'POST' : 'GET';
+                
+                const response = await fetch(endpoint, { method });
+                const result = await response.json();
+
+                if (result.success) {
+                    transcriptData = result.data;
+                    populateTranscriptData();
+                    showContent();
+                } else {
+                    showError(result.error || 'Failed to load transcript data');
+                }
+            } catch (error) {
+                console.error('Error loading transcript:', error);
+                showError('Network error: ' + error.message);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        function populateTranscriptData() {
+            if (!transcriptData) return;
+
+            const { transcript, analysis, summary } = transcriptData;
+
+            // Populate student info
+            document.getElementById('studentName').textContent = summary.studentName || 'Unknown Student';
+            document.getElementById('studentId').textContent = summary.studentId || 'Unknown';
+            document.getElementById('studentMajor').textContent = transcript.studentRecord.major || 'Unknown Major';
+
+            // Populate metrics
+            document.getElementById('cumulativeGpa').textContent = formatGpa(summary.cumulativeGpa);
+            document.getElementById('cumulativeGpa').className = getGpaClass(summary.cumulativeGpa);
+            
+            document.getElementById('creditsEarned').textContent = summary.totalCreditsEarned || 0;
+            document.getElementById('creditsRemaining').textContent = summary.creditsRemaining || 0;
+            document.getElementById('completionPercentage').textContent = formatPercentage(summary.completionPercentage);
+
+            // Update progress bar
+            const progressBar = document.getElementById('progressBar');
+            const percentage = summary.completionPercentage || 0;
+            progressBar.style.width = percentage + '%';
+            progressBar.textContent = formatPercentage(percentage);
+
+            // Graduation status
+            const statusBadge = document.getElementById('graduationStatus');
+            statusBadge.textContent = summary.graduationStatus?.displayName || summary.graduationStatus || 'Unknown';
+            statusBadge.className = 'badge status-badge ' + getStatusClass(summary.graduationStatus);
+
+            // Academic standing
+            const standingBadge = document.getElementById('academicStanding');
+            standingBadge.textContent = summary.academicStanding?.displayName || summary.academicStanding || 'Unknown';
+            standingBadge.className = 'badge ' + getAcademicStandingClass(summary.academicStanding);
+
+            // Estimated graduation
+            document.getElementById('estimatedGraduation').textContent = 
+                'Estimated: ' + (summary.estimatedGraduationSemester || 'Unknown');
+
+            // Warnings
+            populateWarnings(analysis.warnings);
+
+            // Recommendations
+            populateRecommendations(analysis.recommendations);
+
+            // Course counts
+            document.getElementById('allCoursesCount').textContent = summary.totalCourses || 0;
+            document.getElementById('passedCoursesCount').textContent = summary.passedCourses || 0;
+            document.getElementById('failedCoursesCount').textContent = summary.failedCourses || 0;
+            document.getElementById('progressCoursesCount').textContent = summary.inProgressCourses || 0;
+
+            // Populate course tables
+            populateCourseTables(transcript.courses, analysis);
+
+            // Analysis timestamp
+            document.getElementById('analysisTimestamp').textContent = 
+                'Updated: ' + new Date().toLocaleString();
+        }
+
+        function populateWarnings(warnings) {
+            const warningsList = document.getElementById('warningsList');
+            
+            if (!warnings || warnings.length === 0) {
+                warningsList.innerHTML = '<li class="text-muted">No warnings</li>';
+                return;
+            }
+
+            warningsList.innerHTML = warnings.map(warning => 
+                `<li class="mb-2"><i class="fas fa-exclamation-triangle text-warning me-2"></i>${warning}</li>`
+            ).join('');
+        }
+
+        function populateRecommendations(recommendations) {
+            const recommendationsList = document.getElementById('recommendationsList');
+            
+            if (!recommendations || recommendations.length === 0) {
+                recommendationsList.innerHTML = '<li class="text-muted">No recommendations</li>';
+                return;
+            }
+
+            recommendationsList.innerHTML = recommendations.map(recommendation => 
+                `<li class="mb-2"><i class="fas fa-lightbulb text-info me-2"></i>${recommendation}</li>`
+            ).join('');
+        }
+
+        function populateCourseTables(courses, analysis) {
+            if (!courses) return;
+
+            // All courses
+            populateCourseTable('allCoursesTable', courses, 'all');
+
+            // Passed courses
+            populateCourseTable('passedCoursesTable', analysis.passedCourses || [], 'passed');
+
+            // Failed courses
+            populateCourseTable('failedCoursesTable', analysis.failedCourses || [], 'failed');
+
+            // In progress courses
+            populateCourseTable('progressCoursesTable', analysis.inProgressCourses || [], 'progress');
+        }
+
+        function populateCourseTable(tableId, courses, type) {
+            const tableBody = document.getElementById(tableId);
+            
+            if (!courses || courses.length === 0) {
+                tableBody.innerHTML = '<tr><td colspan="6" class="text-center text-muted">No courses found</td></tr>';
+                return;
+            }
+
+            const rows = courses.map(course => createCourseRow(course, type)).join('');
+            tableBody.innerHTML = rows;
+        }
+
+        function createCourseRow(course, type) {
+            const statusClass = getCourseStatusClass(course.status);
+            const semester = (course.academicYear || '') + ' ' + (course.semester || '');
+            
+            let extraColumn = '';
+            if (type === 'all') {
+                extraColumn = `<td><span class="badge ${statusClass}">${course.status?.displayName || course.status || 'Unknown'}</span></td>`;
+            } else if (type === 'failed') {
+                extraColumn = '<td><span class="badge bg-danger">Retake Required</span></td>';
+            } else if (type === 'progress') {
+                extraColumn = '<td><span class="badge bg-warning">In Progress</span></td>';
+            }
+
+            return `
+                <tr class="course-row ${statusClass}">
+                    <td><strong>${course.courseCode || 'N/A'}</strong></td>
+                    <td>${course.courseName || 'Unknown Course'}</td>
+                    <td>${course.creditHours || 0}</td>
+                    <td><span class="badge ${getGradeClass(course.grade)}">${course.grade || 'N/A'}</span></td>
+                    <td>${semester.trim() || 'Unknown'}</td>
+                    ${extraColumn}
+                </tr>
+            `;
+        }
+
+        // Utility functions
+        function showLoading(show) {
+            document.getElementById('loadingSpinner').style.display = show ? 'block' : 'none';
+        }
+
+        function showError(message) {
+            document.getElementById('errorMessage').textContent = message;
+            document.getElementById('errorContainer').style.display = 'block';
+        }
+
+        function hideError() {
+            document.getElementById('errorContainer').style.display = 'none';
+        }
+
+        function showContent() {
+            document.getElementById('contentContainer').style.display = 'block';
+        }
+
+        function hideContent() {
+            document.getElementById('contentContainer').style.display = 'none';
+        }
+
+        function formatGpa(gpa) {
+            if (!gpa) return 'N/A';
+            return parseFloat(gpa).toFixed(2);
+        }
+
+        function formatPercentage(value) {
+            if (!value) return '0%';
+            return Math.round(value) + '%';
+        }
+
+        function getGpaClass(gpa) {
+            if (!gpa) return '';
+            if (gpa >= 3.5) return 'gpa-excellent';
+            if (gpa >= 3.0) return 'gpa-good';
+            if (gpa >= 2.0) return 'gpa-warning';
+            return 'gpa-danger';
+        }
+
+        function getStatusClass(status) {
+            if (!status) return 'bg-secondary';
+            const statusStr = status.toString().toLowerCase();
+            if (statusStr.includes('eligible')) return 'bg-success';
+            if (statusStr.includes('track')) return 'bg-primary';
+            if (statusStr.includes('behind') || statusStr.includes('risk')) return 'bg-warning';
+            if (statusStr.includes('failed')) return 'bg-danger';
+            return 'bg-secondary';
+        }
+
+        function getAcademicStandingClass(standing) {
+            if (!standing) return 'bg-secondary';
+            const standingStr = standing.toString().toLowerCase();
+            if (standingStr.includes('dean')) return 'bg-success';
+            if (standingStr.includes('good')) return 'bg-primary';
+            if (standingStr.includes('probation')) return 'bg-warning';
+            if (standingStr.includes('suspension')) return 'bg-danger';
+            return 'bg-secondary';
+        }
+
+        function getCourseStatusClass(status) {
+            if (!status) return '';
+            const statusStr = status.toString().toLowerCase();
+            if (statusStr.includes('passed')) return 'course-passed';
+            if (statusStr.includes('failed')) return 'course-failed';
+            if (statusStr.includes('progress')) return 'course-in-progress';
+            return '';
+        }
+
+        function getGradeClass(grade) {
+            if (!grade) return 'bg-secondary';
+            if (['A+', 'A', 'A-'].includes(grade)) return 'bg-success';
+            if (['B+', 'B', 'B-'].includes(grade)) return 'bg-primary';
+            if (['C+', 'C', 'C-'].includes(grade)) return 'bg-warning';
+            if (['D+', 'D', 'D-', 'F'].includes(grade)) return 'bg-danger';
+            if (['W', 'I', 'P'].includes(grade)) return 'bg-secondary';
+            return 'bg-light text-dark';
+        }
+    </script>
+</body>
+</html>

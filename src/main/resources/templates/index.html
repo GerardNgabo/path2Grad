@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">AUCA Path2Grad</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --auca-blue: #1e3a8a;
+            --auca-gold: #fbbf24;
+            --auca-green: #10b981;
+            --auca-red: #ef4444;
+        }
+        
+        .hero-section {
+            background: linear-gradient(135deg, var(--auca-blue) 0%, #1e40af 100%);
+            color: white;
+            padding: 4rem 0;
+            margin-bottom: 3rem;
+        }
+        
+        .feature-card {
+            transition: transform 0.2s;
+            height: 100%;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .btn-auca {
+            background-color: var(--auca-blue);
+            border-color: var(--auca-blue);
+            color: white;
+        }
+        
+        .btn-auca:hover {
+            background-color: #1e40af;
+            border-color: #1e40af;
+            color: white;
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            color: var(--auca-blue) !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-graduation-cap me-2"></i>
+                AUCA Path2Grad
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/student">Student Lookup</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/about">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/help">Help</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1 class="display-4 fw-bold mb-3">
+                        Track Your Path to Graduation
+                    </h1>
+                    <p class="lead mb-4">
+                        AUCA Path2Grad helps you understand your academic progress, track completed courses, 
+                        identify remaining requirements, and assess your graduation readiness.
+                    </p>
+                    <div class="d-flex gap-3">
+                        <a href="/student" class="btn btn-light btn-lg">
+                            <i class="fas fa-search me-2"></i>
+                            Get Started
+                        </a>
+                        <a href="/about" class="btn btn-outline-light btn-lg">
+                            Learn More
+                        </a>
+                    </div>
+                </div>
+                <div class="col-lg-4 text-center">
+                    <i class="fas fa-graduation-cap fa-8x opacity-50"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <div class="container">
+        <div class="row text-center mb-5">
+            <div class="col-lg-8 mx-auto">
+                <h2 class="fw-bold mb-3">Everything You Need to Track Your Progress</h2>
+                <p class="text-muted">
+                    Get comprehensive insights into your academic journey with detailed analysis and recommendations.
+                </p>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Transcript Analysis -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card feature-card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-3">
+                            <i class="fas fa-file-alt fa-3x text-primary"></i>
+                        </div>
+                        <h5 class="card-title">Transcript Analysis</h5>
+                        <p class="card-text text-muted">
+                            Automatically fetch and analyze your official AUCA transcript with detailed course breakdown.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- GPA Tracking -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card feature-card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-3">
+                            <i class="fas fa-chart-line fa-3x text-success"></i>
+                        </div>
+                        <h5 class="card-title">GPA Tracking</h5>
+                        <p class="card-text text-muted">
+                            Monitor your cumulative GPA, semester trends, and major-specific performance.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Course Progress -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card feature-card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-3">
+                            <i class="fas fa-tasks fa-3x text-info"></i>
+                        </div>
+                        <h5 class="card-title">Course Progress</h5>
+                        <p class="card-text text-muted">
+                            Track completed, failed, and remaining courses organized by category and requirements.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Graduation Readiness -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card feature-card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-3">
+                            <i class="fas fa-graduation-cap fa-3x text-warning"></i>
+                        </div>
+                        <h5 class="card-title">Graduation Readiness</h5>
+                        <p class="card-text text-muted">
+                            Assess your eligibility for graduation and get timeline estimates.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recommendations -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card feature-card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-3">
+                            <i class="fas fa-lightbulb fa-3x text-danger"></i>
+                        </div>
+                        <h5 class="card-title">Smart Recommendations</h5>
+                        <p class="card-text text-muted">
+                            Get personalized recommendations and warnings to stay on track for graduation.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Real-time Updates -->
+            <div class="col-md-6 col-lg-4">
+                <div class="card feature-card h-100 border-0 shadow-sm">
+                    <div class="card-body text-center p-4">
+                        <div class="mb-3">
+                            <i class="fas fa-sync-alt fa-3x text-secondary"></i>
+                        </div>
+                        <h5 class="card-title">Real-time Updates</h5>
+                        <p class="card-text text-muted">
+                            Fetch the latest transcript data directly from AUCA's registration system.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Start Section -->
+        <div class="row mt-5">
+            <div class="col-lg-8 mx-auto text-center">
+                <div class="card bg-light border-0">
+                    <div class="card-body p-5">
+                        <h3 class="fw-bold mb-3">Ready to Get Started?</h3>
+                        <p class="mb-4">
+                            Enter your student ID to view your transcript analysis and track your progress toward graduation.
+                        </p>
+                        
+                        <div class="row justify-content-center">
+                            <div class="col-md-8">
+                                <form id="quickStartForm" class="d-flex gap-2">
+                                    <input type="text" 
+                                           id="studentIdInput" 
+                                           class="form-control form-control-lg" 
+                                           placeholder="Enter your Student ID (e.g., 12345)"
+                                           pattern="[0-9]+"
+                                           required>
+                                    <button type="submit" class="btn btn-auca btn-lg">
+                                        <i class="fas fa-arrow-right"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        
+                        <small class="text-muted mt-3 d-block">
+                            Your Student ID is the number used in your AUCA transcript URL
+                        </small>
+                        
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <p class="mb-3 text-muted">Or explore these features:</p>
+                                <div class="d-flex flex-wrap justify-content-center gap-2">
+                                    <a href="/curriculum" class="btn btn-outline-primary">
+                                        <i class="fas fa-graduation-cap me-1"></i>Curriculum Comparison
+                                    </a>
+                                    <a href="/student" class="btn btn-outline-secondary">
+                                        <i class="fas fa-user me-1"></i>Student Lookup
+                                    </a>
+                                    <button class="btn btn-outline-success" onclick="tryDemo()">
+                                        <i class="fas fa-play me-1"></i>Try Demo
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-light mt-5 py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h6>AUCA Path2Grad</h6>
+                    <p class="text-muted small">
+                        Helping AUCA students track their academic progress and graduation readiness.
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="text-muted small">
+                        &copy; 2024 Adventist University of Central Africa
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Page Scripts -->
+    <script>
+        document.getElementById('quickStartForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const studentId = document.getElementById('studentIdInput').value.trim();
+            
+            if (studentId) {
+                // Validate student ID format
+                if (!/^\d+$/.test(studentId)) {
+                    alert('Please enter a valid numeric Student ID');
+                    return;
+                }
+                
+                // Redirect to transcript page
+                window.location.href = `/transcript/${studentId}`;
+            } else {
+                alert('Please enter your Student ID');
+            }
+        });
+        
+        // Allow only numbers in student ID input
+        document.getElementById('studentIdInput').addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+        
+        // Demo function for quick access
+        function tryDemo() {
+            window.location.href = '/curriculum/comparison/12345';
+        }
+    </script>
+</body>
+</html>

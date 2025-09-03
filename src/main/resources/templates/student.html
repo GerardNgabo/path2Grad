@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${title}">Student Lookup - AUCA Path2Grad</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --auca-blue: #1e3a8a;
+            --auca-gold: #fbbf24;
+            --auca-green: #10b981;
+            --auca-red: #ef4444;
+        }
+        
+        .navbar-brand {
+            font-weight: bold;
+            color: var(--auca-blue) !important;
+        }
+        
+        .btn-auca {
+            background-color: var(--auca-blue);
+            border-color: var(--auca-blue);
+            color: white;
+        }
+        
+        .btn-auca:hover {
+            background-color: #1e40af;
+            border-color: #1e40af;
+            color: white;
+        }
+        
+        .lookup-section {
+            min-height: 60vh;
+            display: flex;
+            align-items: center;
+        }
+        
+        .lookup-card {
+            max-width: 600px;
+            margin: 0 auto;
+        }
+        
+        .form-control:focus {
+            border-color: var(--auca-blue);
+            box-shadow: 0 0 0 0.2rem rgba(30, 58, 138, 0.25);
+        }
+        
+        .example-ids {
+            background-color: #f8f9fa;
+            border-radius: 0.375rem;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-graduation-cap me-2"></i>
+                AUCA Path2Grad
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="/">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/student">Student Lookup</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/about">About</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/help">Help</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="container">
+        <section class="lookup-section">
+            <div class="row w-100">
+                <div class="col-lg-8 mx-auto">
+                    <div class="card lookup-card shadow-lg">
+                        <div class="card-header bg-primary text-white text-center">
+                            <h4 class="mb-0">
+                                <i class="fas fa-search me-2"></i>
+                                Student Transcript Lookup
+                            </h4>
+                        </div>
+                        <div class="card-body p-5">
+                            <p class="text-center text-muted mb-4">
+                                Enter your AUCA Student ID to view your transcript analysis and track your graduation progress.
+                            </p>
+
+                            <!-- Student ID Form -->
+                            <form id="lookupForm">
+                                <div class="mb-4">
+                                    <label for="studentIdInput" class="form-label">
+                                        <strong>Student ID</strong>
+                                    </label>
+                                    <div class="input-group input-group-lg">
+                                        <span class="input-group-text">
+                                            <i class="fas fa-id-card"></i>
+                                        </span>
+                                        <input type="text" 
+                                               class="form-control" 
+                                               id="studentIdInput" 
+                                               placeholder="Enter your Student ID (e.g., 12345)"
+                                               pattern="[0-9]+"
+                                               required>
+                                    </div>
+                                    <div class="form-text">
+                                        Your Student ID is the numeric identifier used in your AUCA transcript URL.
+                                    </div>
+                                </div>
+
+                                <div class="d-grid gap-2">
+                                    <button type="submit" class="btn btn-auca btn-lg" id="lookupBtn">
+                                        <i class="fas fa-search me-2"></i>
+                                        Analyze Transcript
+                                    </button>
+                                    <button type="button" class="btn btn-outline-secondary" id="checkAvailabilityBtn">
+                                        <i class="fas fa-check-circle me-2"></i>
+                                        Check Availability First
+                                    </button>
+                                </div>
+                            </form>
+
+                            <!-- Loading Indicator -->
+                            <div id="loadingIndicator" class="text-center mt-4" style="display: none;">
+                                <div class="spinner-border text-primary" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="mt-2 text-muted">Checking transcript availability...</p>
+                            </div>
+
+                            <!-- Results -->
+                            <div id="resultsContainer" class="mt-4" style="display: none;"></div>
+
+                            <!-- Example Student IDs -->
+                            <div class="example-ids">
+                                <h6 class="mb-2">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    Need help finding your Student ID?
+                                </h6>
+                                <ul class="mb-0 small text-muted">
+                                    <li>Your Student ID is typically 4-6 digits</li>
+                                    <li>It's the same number used in your official transcript URL</li>
+                                    <li>Contact the Registrar's Office if you need assistance</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-light mt-5 py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <h6>AUCA Path2Grad</h6>
+                    <p class="text-muted small">
+                        Helping AUCA students track their academic progress and graduation readiness.
+                    </p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <p class="text-muted small">
+                        &copy; 2024 Adventist University of Central Africa
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Page Scripts -->
+    <script>
+        // Form elements
+        const lookupForm = document.getElementById('lookupForm');
+        const studentIdInput = document.getElementById('studentIdInput');
+        const lookupBtn = document.getElementById('lookupBtn');
+        const checkAvailabilityBtn = document.getElementById('checkAvailabilityBtn');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const resultsContainer = document.getElementById('resultsContainer');
+
+        // Form submission
+        lookupForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            const studentId = studentIdInput.value.trim();
+            
+            if (validateStudentId(studentId)) {
+                // Redirect directly to transcript page
+                window.location.href = `/transcript/${studentId}`;
+            }
+        });
+
+        // Check availability button
+        checkAvailabilityBtn.addEventListener('click', function() {
+            const studentId = studentIdInput.value.trim();
+            
+            if (validateStudentId(studentId)) {
+                checkTranscriptAvailability(studentId);
+            }
+        });
+
+        // Allow only numbers in student ID input
+        studentIdInput.addEventListener('input', function(e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+
+        // Validate student ID
+        function validateStudentId(studentId) {
+            if (!studentId) {
+                showAlert('Please enter your Student ID', 'warning');
+                studentIdInput.focus();
+                return false;
+            }
+
+            if (!/^\d+$/.test(studentId)) {
+                showAlert('Student ID must contain only numbers', 'warning');
+                studentIdInput.focus();
+                return false;
+            }
+
+            if (studentId.length < 3 || studentId.length > 10) {
+                showAlert('Student ID must be between 3 and 10 digits', 'warning');
+                studentIdInput.focus();
+                return false;
+            }
+
+            return true;
+        }
+
+        // Check transcript availability
+        async function checkTranscriptAvailability(studentId) {
+            showLoading(true);
+            hideResults();
+
+            try {
+                const response = await fetch(`/api/transcript/check/${studentId}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    if (result.data) {
+                        showSuccess(studentId);
+                    } else {
+                        showUnavailable(studentId);
+                    }
+                } else {
+                    showError(result.error || 'Failed to check transcript availability');
+                }
+            } catch (error) {
+                console.error('Error checking availability:', error);
+                showError('Network error: ' + error.message);
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Show success result
+        function showSuccess(studentId) {
+            const html = `
+                <div class="alert alert-success" role="alert">
+                    <h5 class="alert-heading">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Transcript Available!
+                    </h5>
+                    <p>Your transcript is available and ready to be analyzed.</p>
+                    <hr>
+                    <div class="d-flex gap-2">
+                        <a href="/transcript/${studentId}" class="btn btn-success">
+                            <i class="fas fa-chart-line me-2"></i>
+                            View Analysis
+                        </a>
+                        <button type="button" class="btn btn-outline-success" onclick="hideResults()">
+                            Check Another ID
+                        </button>
+                    </div>
+                </div>
+            `;
+            showResults(html);
+        }
+
+        // Show unavailable result
+        function showUnavailable(studentId) {
+            const html = `
+                <div class="alert alert-warning" role="alert">
+                    <h5 class="alert-heading">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Transcript Not Available
+                    </h5>
+                    <p>The transcript for Student ID <strong>${studentId}</strong> could not be found or is not accessible.</p>
+                    <hr>
+                    <div class="mb-3">
+                        <h6>Possible reasons:</h6>
+                        <ul class="small">
+                            <li>Student ID may be incorrect</li>
+                            <li>Transcript may not be published yet</li>
+                            <li>Access restrictions may apply</li>
+                        </ul>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="button" class="btn btn-warning" onclick="hideResults()">
+                            Try Another ID
+                        </button>
+                        <a href="/help" class="btn btn-outline-warning">
+                            Get Help
+                        </a>
+                    </div>
+                </div>
+            `;
+            showResults(html);
+        }
+
+        // Show error result
+        function showError(message) {
+            const html = `
+                <div class="alert alert-danger" role="alert">
+                    <h5 class="alert-heading">
+                        <i class="fas fa-times-circle me-2"></i>
+                        Error
+                    </h5>
+                    <p>${message}</p>
+                    <hr>
+                    <button type="button" class="btn btn-danger" onclick="hideResults()">
+                        Try Again
+                    </button>
+                </div>
+            `;
+            showResults(html);
+        }
+
+        // Utility functions
+        function showLoading(show) {
+            loadingIndicator.style.display = show ? 'block' : 'none';
+            lookupBtn.disabled = show;
+            checkAvailabilityBtn.disabled = show;
+        }
+
+        function showResults(html) {
+            resultsContainer.innerHTML = html;
+            resultsContainer.style.display = 'block';
+        }
+
+        function hideResults() {
+            resultsContainer.style.display = 'none';
+        }
+
+        function showAlert(message, type = 'info') {
+            const alertHtml = `
+                <div class="alert alert-${type} alert-dismissible fade show mt-3" role="alert">
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            `;
+            
+            // Remove existing alerts
+            const existingAlerts = document.querySelectorAll('.alert');
+            existingAlerts.forEach(alert => alert.remove());
+            
+            // Add new alert
+            lookupForm.insertAdjacentHTML('afterend', alertHtml);
+        }
+
+        // Focus on student ID input when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            studentIdInput.focus();
+        });
+    </script>
+</body>
+</html>
